@@ -70,6 +70,14 @@
         #ai-summary-text .ai-hl-unit { color: #fb7185; font-weight: 700; }
         #ai-summary-text .ai-hl-machine { color: #38bdf8; font-weight: 600; }
         #ai-summary-text .ai-hl-event { color: #34d399; font-weight: 600; }
+        #stat-win-rate-detail { margin-top: 1.25rem; line-height: 1.35; }
+        #stat-win-rate-detail .dsm-win-ratio { display: block; font-size: 1rem; font-weight: 600; color: #e2e8f0; }
+        #stat-win-rate-detail .dsm-win-active { display: block; font-size: 0.75rem; font-weight: 500; color: #94a3b8; margin-top: 2px; }
+        @media (min-width: 768px) {
+            #stat-win-rate-detail { margin-top: 1.5rem; }
+            #stat-win-rate-detail .dsm-win-ratio { font-size: 1.125rem; }
+            #stat-win-rate-detail .dsm-win-active { font-size: 0.875rem; }
+        }
     </style>
 <!-- DAILY_SUMMARY_MINREPO_STYLE_END -->
 </head>
@@ -1203,19 +1211,28 @@
                 if (!winEl || typeof rawRecords === 'undefined' || !Array.isArray(rawRecords)) return;
                 let detailEl = document.getElementById('stat-win-rate-detail');
                 if (!detailEl) {
-                    detailEl = document.createElement('p');
+                    detailEl = document.createElement('div');
                     detailEl.id = 'stat-win-rate-detail';
-                    detailEl.className = 'text-[11px] text-slate-300 mt-1 leading-snug';
+                    const ratioSpan = document.createElement('span');
+                    ratioSpan.className = 'dsm-win-ratio';
+                    const activeSpan = document.createElement('span');
+                    activeSpan.className = 'dsm-win-active';
+                    detailEl.appendChild(ratioSpan);
+                    detailEl.appendChild(activeSpan);
                     winEl.insertAdjacentElement('afterend', detailEl);
                 }
+                const ratioEl = detailEl.querySelector('.dsm-win-ratio');
+                const activeEl = detailEl.querySelector('.dsm-win-active');
                 const rows = rawRecords.filter(r => r && r.date === targetDate);
                 if (rows.length === 0) {
-                    detailEl.textContent = '';
+                    if (ratioEl) ratioEl.textContent = '';
+                    if (activeEl) activeEl.textContent = '';
                     return;
                 }
                 const plusCount = rows.filter(r => Number(r.diff) > 0).length;
                 const activeCount = rows.filter(r => Number(r.games) > 0).length;
-                detailEl.textContent = plusCount + '/' + rows.length + '台（稼働' + activeCount + '）';
+                if (ratioEl) ratioEl.textContent = plusCount + '/' + rows.length + '台';
+                if (activeEl) activeEl.textContent = '（稼働' + activeCount + '）';
             }
 
             let cachedHighlightRe = null;
